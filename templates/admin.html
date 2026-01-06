@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Madrasah Attendance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#14b881",
+                        "primary-dark": "#0f8c61",
+                        "background-light": "#f6f8f7",
+                        "surface-light": "#ffffff",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+                    boxShadow: {
+                        "soft": "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+                        "card": "0 2px 8px -2px rgba(20, 184, 129, 0.1)",
+                        "glow": "0 0 15px rgba(20, 184, 129, 0.3)"
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .islamic-pattern {
+            background-color: #14b881;
+            background-image:
+                radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.15) 15%, transparent 20%),
+                radial-gradient(circle at 0% 100%, rgba(255, 255, 255, 0.1) 15%, transparent 20%),
+                linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.05) 75%, transparent 75%, transparent);
+            background-size: 100% 100%, 100% 100%, 40px 40px;
+        }
+    </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light font-display text-slate-900 transition-colors duration-300">
+    <div class="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-background-light">
+
+        <!-- Sidebar Navigation Overlay -->
+        <div id="sidebar-overlay"
+            class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] transition-opacity duration-300 opacity-0 pointer-events-none">
+        </div>
+
+        <!-- Sidebar Navigation Content -->
+        <div id="sidebar-menu"
+            class="fixed top-0 left-0 bottom-0 w-72 bg-white z-[101] flex flex-col shadow-2xl transition-transform duration-300 -translate-x-full border-r border-slate-100">
+            <!-- Sidebar Header -->
+            <div class="p-6 islamic-pattern rounded-br-3xl shadow-lg relative">
+                <div class="absolute inset-0 islamic-pattern opacity-100 mix-blend-normal rounded-br-3xl"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="size-16 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 p-1">
+                            <img src="{{ url_for('static', filename='uploads/profil/' + admin.foto_profil) if admin and admin.foto_profil else 'https://ui-avatars.com/api/?name=' + session['admin_name'] + '&background=14b881&color=fff' }}"
+                                class="w-full h-full rounded-xl object-cover" alt="Profile">
+                        </div>
+                        <button id="sidebar-close"
+                            class="size-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-col">
+                        <h3 class="text-white text-xl font-bold leading-none mb-1">{{ admin.nama_lengkap if admin else
+                            (session['admin_name'] if session['admin_name'] else 'Admin') }}</h3>
+                        <p class="text-white/80 text-xs font-medium tracking-wide uppercase">{{ admin.status_role if
+                            admin else (session['admin_role'] if session['admin_role'] else 'Administrator') }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Links -->
+            <div class="flex-1 overflow-y-auto py-6 px-4 no-scrollbar">
+                <nav class="flex flex-col gap-1">
+                    <a href="{{ url_for('admin') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-primary/10 text-primary font-bold transition-all border border-primary/10">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        <span class="text-sm">Dashboard Admin</span>
+                    </a>
+                    <a href="{{ url_for('santri') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span class="material-symbols-outlined group-hover:text-primary transition-colors">group</span>
+                        <span class="text-sm">Data Santri</span>
+                    </a>
+                    <a href="{{ url_for('absensi') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span
+                            class="material-symbols-outlined group-hover:text-primary transition-colors">how_to_reg</span>
+                        <span class="text-sm">Catat Kehadiran</span>
+                    </a>
+                    <a href="{{ url_for('semua_berita') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span
+                            class="material-symbols-outlined group-hover:text-primary transition-colors">newspaper</span>
+                        <span class="text-sm">Berita & Pengumuman</span>
+                    </a>
+                    <a href="{{ url_for('manage_jadwal') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span
+                            class="material-symbols-outlined group-hover:text-primary transition-colors">calendar_today</span>
+                        <span class="text-sm">Jadwal</span>
+                    </a>
+                    <a href="{{ url_for('laporan') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span
+                            class="material-symbols-outlined group-hover:text-primary transition-colors">description</span>
+                        <span class="text-sm">Laporan</span>
+                    </a>
+                    <div class="h-px bg-slate-100 my-4 mx-4"></div>
+                    <a href="{{ url_for('about') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span class="material-symbols-outlined group-hover:text-primary transition-colors">info</span>
+                        <span class="text-sm">Tentang</span>
+                    </a>
+                    <a href="{{ url_for('profil') }}"
+                        class="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-600 hover:bg-slate-50 font-semibold transition-all group">
+                        <span class="material-symbols-outlined group-hover:text-primary transition-colors">person</span>
+                        <span class="text-sm">Profil</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer (Logout) -->
+            <div class="p-4 mt-auto">
+                <a href="{{ url_for('logout') }}"
+                    class="flex items-center justify-center gap-2 w-full py-4 rounded-2xl bg-red-50 text-red-600 font-bold hover:bg-red-100 transition-all group">
+                    <span
+                        class="material-symbols-outlined transition-transform group-hover:-translate-x-1">logout</span>
+                    <span class="text-sm">Log Out</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xs px-4">
+            {% for category, message in messages %}
+            <div
+                class="toast-message transform transition-all duration-500 ease-in-out px-4 py-3 rounded-xl text-sm font-medium mb-2 shadow-lg border {% if category == 'danger' %}bg-red-100 text-red-700 border-red-200{% elif category == 'success' %}bg-green-100 text-green-700 border-green-200{% else %}bg-blue-100 text-blue-700 border-blue-200{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Standard Green Header -->
+        <div class="relative w-full islamic-pattern rounded-b-3xl shadow-lg pt-12 pb-8 px-5 group/header z-10">
+            <!-- Pattern Overlay -->
+            <div class="absolute inset-0 islamic-pattern opacity-100 mix-blend-normal rounded-b-3xl"></div>
+
+            <div class="relative z-10">
+                <!-- Top Bar: Profile & Notif -->
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <button id="sidebar-trigger" class="relative group">
+                            <div
+                                class="rounded-full size-12 ring-2 ring-white/30 group-hover:ring-white/50 transition-all overflow-hidden bg-slate-100">
+                                <img src="{{ url_for('static', filename='uploads/profil/' + admin.foto_profil) if admin and admin.foto_profil else 'https://ui-avatars.com/api/?name=' + session['admin_name'] + '&background=14b881&color=fff' }}"
+                                    class="w-full h-full object-cover" alt="Profile">
+                            </div>
+                            <div
+                                class="absolute bottom-0 right-0 size-3 bg-green-400 border-2 border-primary rounded-full">
+                            </div>
+                        </button>
+                        <div class="flex flex-col">
+                            <span class="text-xs text-white/80 font-medium tracking-wide">Selamat Datang,</span>
+                            <h2 class="text-white text-xl font-extrabold leading-tight mb-0.5">{{ admin.nama_lengkap if
+                                admin else (session['admin_name'] if session['admin_name'] else 'Admin') }}</h2>
+                            <p class="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em]">{{
+                                admin.status_role if admin else (session['admin_role'] if session['admin_role'] else
+                                'Administrator') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+
+                    </div>
+                </div>
+
+                <!-- Headline & Date -->
+                <div class="mb-2">
+
+                    <p class="text-white/90 font-medium text-sm flex items-center gap-2" id="realtime-date">
+                        <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                        --
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!-- Stats Overview -->
+        <div class="px-5 -mt-6 relative z-20">
+            <div class="grid grid-cols-2 gap-3">
+                <!-- Hadir -->
+                <div
+                    class="flex flex-col rounded-2xl p-4 bg-[#e7f3e9] shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-green-100">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="size-9 rounded-full bg-green-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">check</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span
+                                    class="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">Hadir</span>
+                                <p class="text-slate-900 text-xl font-black leading-none">{{ stats.hadir }}</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-[9px] font-bold text-green-700 bg-white/50 backdrop-blur-sm px-1.5 py-0.5 rounded-md border border-green-200/50">{{
+                            stats.hadir_pct }}%</span>
+                    </div>
+                </div>
+                <!-- Sakit -->
+                <div
+                    class="flex flex-col rounded-2xl p-4 bg-blue-50 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-blue-100">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="size-9 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">sick</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span
+                                    class="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">Sakit</span>
+                                <p class="text-slate-900 text-xl font-black leading-none">{{ stats.sakit }}</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-[9px] font-bold text-blue-700 bg-white/50 backdrop-blur-sm px-1.5 py-0.5 rounded-md border border-blue-200/50">{{
+                            stats.sakit_pct }}%</span>
+                    </div>
+                </div>
+                <!-- Izin -->
+                <div
+                    class="flex flex-col rounded-2xl p-4 bg-yellow-50 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-yellow-100">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="size-9 rounded-full bg-yellow-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">mail</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span
+                                    class="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">Izin</span>
+                                <p class="text-slate-900 text-xl font-black leading-none">{{ stats.izin }}</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-[9px] font-bold text-yellow-700 bg-white/50 backdrop-blur-sm px-1.5 py-0.5 rounded-md border border-yellow-200/50">{{
+                            stats.izin_pct }}%</span>
+                    </div>
+                </div>
+                <!-- Alpha -->
+                <div
+                    class="flex flex-col rounded-2xl p-4 bg-red-50 shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-red-100">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="size-9 rounded-full bg-red-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">close</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span
+                                    class="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">Alpha</span>
+                                <p class="text-slate-900 text-xl font-black leading-none">{{ stats.alpha }}</p>
+                            </div>
+                        </div>
+                        <span
+                            class="text-[9px] font-bold text-red-700 bg-white/50 backdrop-blur-sm px-1.5 py-0.5 rounded-md border border-red-200/50">{{
+                            stats.alpha_pct }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prayer Times (Jadwal Sholat) -->
+        <div class="px-5 pt-5">
+            <section class="bg-surface-light rounded-2xl p-5 shadow-soft border border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-slate-800 text-lg font-bold">Jadwal Sholat</h3>
+                    <span class="text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">Bandung,
+                        ID</span>
+                </div>
+
+                <!-- Digital Clock -->
+                <div class="flex flex-col items-center justify-center py-4 mb-2">
+                    <div id="digital-clock" class="text-4xl font-black text-slate-800 tracking-tighter tabular-nums">
+                        00:00:00</div>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="size-1.5 bg-primary rounded-full animate-pulse"></span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Realtime
+                            Bandung</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between relative" id="prayer-times-container">
+                    <!-- Decorative Line -->
+                    <div class="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -z-10"></div>
+
+                    <!-- Subuh -->
+                    <div id="subuh-card"
+                        class="flex flex-col items-center gap-1 group transition-transform duration-300">
+                        <div
+                            class="w-2 h-2 rounded-full bg-slate-300 mb-2 group-hover:bg-primary transition-colors indicator-dot">
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium label">Subuh</span>
+                        <span id="subuh-time" class="text-xs text-black font-bold">--:--</span>
+                    </div>
+
+                    <!-- Dzuhur -->
+                    <div id="dzuhur-card"
+                        class="flex flex-col items-center gap-1 group transition-transform duration-300">
+                        <div
+                            class="w-2 h-2 rounded-full bg-slate-300 mb-2 group-hover:bg-primary transition-colors indicator-dot">
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium label">Dzuhur</span>
+                        <span id="dzuhur-time" class="text-xs text-black font-bold">--:--</span>
+                    </div>
+
+                    <!-- Ashar -->
+                    <div id="ashar-card"
+                        class="flex flex-col items-center gap-1 group transition-transform duration-300">
+                        <div
+                            class="w-2 h-2 rounded-full bg-slate-300 mb-2 group-hover:bg-primary transition-colors indicator-dot">
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium label">Ashar</span>
+                        <span id="ashar-time" class="text-xs text-black font-bold">--:--</span>
+                    </div>
+
+                    <!-- Maghrib -->
+                    <div id="maghrib-card"
+                        class="flex flex-col items-center gap-1 group transition-transform duration-300">
+                        <div
+                            class="w-2 h-2 rounded-full bg-slate-300 mb-2 group-hover:bg-primary transition-colors indicator-dot">
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium label">Maghrib</span>
+                        <span id="maghrib-time" class="text-xs text-black font-bold">--:--</span>
+                    </div>
+
+                    <!-- Isya -->
+                    <div id="isya-card"
+                        class="flex flex-col items-center gap-1 group transition-transform duration-300">
+                        <div
+                            class="w-2 h-2 rounded-full bg-slate-300 mb-2 group-hover:bg-primary transition-colors indicator-dot">
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium label">Isya</span>
+                        <span id="isya-time" class="text-xs text-black font-bold">--:--</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Announcements Section (Dynamic News) -->
+        <div class="px-5 pt-5">
+            <div class="flex items-center justify-between px-1 mb-3">
+                <h3 class="text-slate-800 text-lg font-bold">Pengumuman</h3>
+                <a class="text-primary text-sm font-medium hover:underline" href="{{ url_for('semua_berita') }}">Lihat
+                    Semua</a>
+            </div>
+            <!-- Horizontal Scroll Container -->
+            <div class="relative group">
+                <button id="admin-prev-slide"
+                    class="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 p-2 rounded-full shadow-lg text-primary opacity-0 group-hover:opacity-100 transition-all duration-300 hidden md:flex hover:scale-105 active:scale-95 border border-slate-100">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                <div id="admin-announcement-container"
+                    class="flex overflow-x-auto gap-4 pb-4 no-scrollbar snap-x snap-mandatory -mx-4 px-4 scroll-smooth">
+                    {% if berita_list %}
+                    {% for berita in berita_list %}
+                    <div
+                        class="snap-center shrink-0 w-[280px] bg-surface-light rounded-2xl shadow-card overflow-hidden border border-slate-100 flex flex-col group/card relative">
+                        <!-- Admin/Guru Action Buttons (Overlay) -->
+                        {% if session.get('admin_role') == 'Admin' or session.get('admin_id') == berita.penulis_id %}
+                        <div class="absolute top-2 right-2 flex gap-2 z-20">
+                            <button
+                                class="edit-news-btn size-8 bg-white/90 backdrop-blur rounded-lg flex items-center justify-center text-primary hover:text-primary-dark transition-colors shadow-sm"
+                                data-id="{{ berita.id }}" data-judul="{{ berita.judul }}"
+                                data-konten="{{ berita.konten }}" data-kategori="{{ berita.kategori }}"
+                                title="Edit Postingan">
+                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                            </button>
+                            <button
+                                class="delete-news-btn size-8 bg-white/90 backdrop-blur rounded-lg flex items-center justify-center text-red-500 hover:text-red-600 transition-colors shadow-sm"
+                                data-id="{{ berita.id }}" data-judul="{{ berita.judul }}" title="Hapus Postingan">
+                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                        </div>
+                        {% endif %}
+
+                        <a href="{{ url_for('berita_detail', id=berita.id) }}" class="flex flex-col h-full">
+                            <div class="h-32 bg-slate-200 relative overflow-hidden">
+                                {% if berita.gambar %}
+                                <img alt="{{ berita.judul }}"
+                                    class="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-500"
+                                    src="{{ url_for('static', filename='uploads/berita/' + berita.gambar) }}" />
+                                {% else %}
+                                <div
+                                    class="w-full h-full flex items-center justify-center bg-primary/5 group-hover/card:scale-110 transition-transform duration-500">
+                                    <span class="material-symbols-outlined text-primary/40 text-[48px]">campaign</span>
+                                </div>
+                                {% endif %}
+
+                            </div>
+                            <div class="p-4 flex flex-col gap-2">
+                                <p class="text-xs text-slate-500 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">event</span> {{
+                                    berita.created_at.strftime('%d %b %Y') if berita.created_at else '--' }}
+                                    <span class="mx-1.5 size-1 rounded-full bg-slate-200"></span>
+                                    <span class="text-primary font-bold uppercase tracking-widest text-[9px]">{{
+                                        berita.kategori }}</span>
+                                </p>
+                                <h4
+                                    class="text-slate-800 font-bold text-base line-clamp-2 group-hover/card:text-primary transition-colors">
+                                    {{ berita.judul }}
+                                </h4>
+                                <p class="text-slate-500 text-sm line-clamp-2 mt-1">
+                                    {{ berita.konten }}
+                                </p>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <!-- Empty State -->
+                    <div class="w-full py-10 flex flex-col items-center justify-center text-slate-400">
+                        <span class="material-symbols-outlined text-[48px] mb-2 opacity-20">news</span>
+                        <p class="text-sm">Belum ada pengumuman terbaru.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <button id="admin-next-slide"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 p-2 rounded-full shadow-lg text-primary opacity-0 group-hover:opacity-100 transition-all duration-300 hidden md:flex hover:scale-105 active:scale-95 border border-slate-100">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Action Card -->
+        <div class="p-5">
+            <a href="{{ url_for('absensi') }}"
+                class="flex flex-col overflow-hidden rounded-[24px] shadow-sm bg-surface-light border border-slate-100 hover:border-primary/50 transition-all group active:scale-[0.98]">
+                <div class="relative h-36 w-full overflow-hidden">
+                    <!-- Background Pattern -->
+                    <div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-overlay"
+                        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCP1uTDTLdkV6cnmkQ8gvQQGrrGQumhzFllVq5u0R0pFO_BkAuj5wZ1XYm-2g-M8aO5FhvtHc3l64SjGYNB8iPNt2SncGpGpk_zZtjA8EfcPbn4dsu9WkqMnrdKAc2uSRihgLKFSUviWapJqh_z9VRhGO6X9Wd6F1YW5ZngC2KOPcYkZT4EMIi264JmvWGnHN68ft6HYwJ9ynSmSXnFY7bEV6MJVWcFPTHSQWpmKMXN22k9RRcZQxR_SxPK-xwvgXGChUd6EjRq5VI");'>
+                    </div>
+                    <!-- Gradient Overlay -->
+                    <div
+                        class="absolute inset-0 bg-gradient-to-tr from-primary/90 via-primary-dark/80 to-transparent group-hover:from-primary group-hover:via-primary-dark transition-all duration-500">
+                    </div>
+
+                    <!-- Content Wrapper -->
+                    <div class="relative h-full flex items-center px-6">
+                        <!-- Text Content -->
+                        <div class="flex-1 text-white z-10">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <h3 class="text-xl font-extrabold tracking-tight">Catat Kehadiran</h3>
+                                <span
+                                    class="material-symbols-outlined text-[22px] opacity-0 group-hover:opacity-100 -translate-x-3 group-hover:translate-x-0 transition-all duration-300">arrow_forward</span>
+                            </div>
+                            <p class="text-xs text-white/90 font-medium leading-relaxed max-w-[200px]">
+                                {% if stats.total_kelas > 0 %}
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="size-1.5 bg-yellow-400 rounded-full animate-pulse"></span>
+                                    {{ stats.kelas_terisi }} dari {{ stats.total_kelas }} kelas sudah direkap
+                                </span>
+                                {% else %}
+                                Mulai sesi pencatatan kehadiran santri baru.
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <!-- Illustration Asset -->
+                        <div
+                            class="absolute right-[-10px] bottom-[-5px] h-40 w-40 z-0 pointer-events-none group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 select-none">
+                            <img src="{{ url_for('static', filename='img/santri_illustration.png') }}"
+                                class="w-full h-full object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.2)]"
+                                alt="Santri Illustration">
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <!-- Class Schedule -->
+        <div class="px-5 pb-2">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-slate-900 text-lg font-bold">Jadwal Hari Ini</h3>
+                <a class="text-primary text-sm font-semibold hover:underline"
+                    href="{{ url_for('manage_jadwal') }}">Lihat
+                    Semua</a>
+            </div>
+            <div class="flex flex-col gap-3">
+                {% if class_cards %}
+                {% for card in class_cards %}
+                <!-- Class Card -->
+                <div
+                    class="flex items-center gap-4 p-4 rounded-xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                    <div
+                        class="flex flex-col items-center justify-center min-w-[3.5rem] h-[3.5rem] rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100">
+                        <span class="text-xs font-bold">{{ card.waktu_mulai }}</span>
+                        <span class="text-[10px] font-medium opacity-80">WIB</span>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-slate-900 font-bold text-base">{{ card.nama_kelas }} - {{
+                            card.mata_pelajaran }}</h4>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="flex items-center gap-1 text-xs text-slate-500">
+                                <span class="material-symbols-outlined text-[14px]">group</span>
+                                {{ card.kapasitas }} Santri
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="p-8 text-center text-slate-400 bg-white rounded-xl border border-slate-100">
+                    <span class="material-symbols-outlined text-4xl mb-2 opacity-50">event_busy</span>
+                    <p class="text-sm font-medium">Tidak ada jadwal KBM untuk hari ini.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+
+        <!-- Recent Activity -->
+        <div class="px-5 py-5">
+            <h3 class="text-slate-900 text-lg font-bold mb-4">Aktivitas Terbaru</h3>
+            <div class="flex flex-col gap-0 border-l-2 border-slate-200 ml-2 pl-6 py-1 relative">
+                {% if recent_logs %}
+                {% for log in recent_logs %}
+                <div class="mb-6 relative last:mb-0">
+                    <div class="absolute -left-[31px] top-1 size-3 rounded-full bg-primary ring-4 ring-white">
+                    </div>
+                    <p class="text-xs text-slate-500 mb-1">{{ log.waktu_formatted }} WIB</p>
+                    <p class="text-sm text-slate-800">
+                        {{ log.aksi | safe }}
+                    </p>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="py-4 text-center text-slate-400">
+                    <p class="text-sm">Belum ada aktivitas tercatat.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Calendar Section (Copied from calendar.html) -->
+        <div class="px-5 pb-24">
+            <div class="bg-white rounded-[32px] shadow-soft border border-slate-100 px-5 pt-2 pb-8">
+                <!-- Calendar Header & Filter -->
+                <div class="flex flex-col gap-4 py-6 border-b border-slate-50 mb-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-slate-900 text-lg font-bold">Kalender Akademik</h3>
+                        <!-- Class Filter Dropdown -->
+                        <div class="relative w-40">
+                            <select id="class-filter"
+                                class="w-full appearance-none bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-2 text-slate-700 font-bold text-xs cursor-pointer hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">
+                                <option value="">Kalender Umum</option>
+                                {% for k in kelas_list %}
+                                <option value="{{ k.nama_kelas }}">{{ k.nama_kelas }}</option>
+                                {% endfor %}
+                            </select>
+                            <span
+                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+
+                    <!-- Month Navigation -->
+                    <div class="flex items-center justify-between bg-slate-50 rounded-2xl px-4 py-2">
+                        <button id="prev-month-btn"
+                            class="size-8 flex items-center justify-center text-slate-400 hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <h2 id="month-display" class="text-sm font-bold text-slate-800 text-center">Loading...</h2>
+                        <button id="next-month-btn"
+                            class="size-8 flex items-center justify-center text-slate-400 hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                    <div class="text-[10px] font-bold text-red-500 uppercase">Ahd</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Sen</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Sel</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Rab</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Kam</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Jum</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase">Sab</div>
+                </div>
+
+                <div id="calendar-grid"
+                    class="grid grid-cols-7 gap-y-2 gap-x-1 text-center text-xs font-medium text-slate-800 relative min-h-[300px]">
+                    <!-- Grid Content -->
+                </div>
+
+                <!-- Holiday List -->
+                <div class="mt-8 border-t border-slate-50 pt-6">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 px-1">Daftar Libur Bulan
+                        Ini</h4>
+                    <div id="holiday-list" class="flex flex-col gap-2">
+                        <!-- Holidays -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Modal Overlay -->
+        <div id="news-modal"
+            class="hidden fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
+            <!-- Backdrop -->
+            <div id="modal-backdrop"
+                class="absolute inset-0 bg-black/40 backdrop-blur-2xl transition-opacity opacity-0 duration-300"></div>
+
+            <!-- Modal Content -->
+            <div id="modal-content"
+                class="relative w-full max-w-lg bg-surface-light rounded-t-3xl sm:rounded-2xl shadow-2xl transform translate-y-full transition-transform duration-300 ease-out overflow-hidden border border-white/10">
+                <!-- Header -->
+                <div class="flex items-center justify-between p-6 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-primary/10 rounded-xl text-primary">
+                            <span class="material-symbols-outlined" id="modal-icon">edit_square</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 leading-none" id="modal-title">Buat
+                            Posting Baru</h3>
+                    </div>
+                    <button id="close-news-modal"
+                        class="size-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:text-red-500 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <!-- Body (Scrollable if needed) -->
+                <div class="p-6 max-h-[80vh] overflow-y-auto no-scrollbar">
+                    <form action="{{ url_for('tambah_berita') }}" method="POST" enctype="multipart/form-data"
+                        id="news-form" class="flex flex-col gap-5">
+                        <input type="hidden" name="berita_id" id="modal-berita-id">
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-slate-700 text-sm font-semibold text-wrap">Judul
+                                Postingan</label>
+                            <input type="text" name="judul" id="modal-judul" required
+                                placeholder="Tulis judul berita yang menarik..."
+                                class="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all">
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-slate-700 text-sm font-semibold text-wrap">Kategori</label>
+                            <select name="kategori" id="modal-kategori" required
+                                class="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all">
+                                <option value="Berita Madrasah">Berita Madrasah</option>
+                                <option value="Pengumuman">Pengumuman</option>
+                                <option value="Kegiatan">Kegiatan</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-slate-700 text-sm font-semibold text-wrap">Deskripsi
+                                / Konten</label>
+                            <textarea name="konten" id="modal-konten" required rows="4"
+                                placeholder="Detail pengumuman atau berita..."
+                                class="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"></textarea>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-slate-700 text-sm font-semibold">Gambar Unggulan
+                                (Opsional)</label>
+                            <div class="relative group">
+                                <label
+                                    class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-200 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-primary/50 transition-all duration-300">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <span
+                                            class="material-symbols-outlined text-slate-400 mb-2 group-hover:scale-110 transition-transform">add_photo_alternate</span>
+                                        <p class="text-xs text-slate-500 font-medium">Klik untuk upload gambar</p>
+                                        <p class="text-[10px] text-slate-400 mt-1 uppercase tracking-wider">PNG, JPG, or
+                                            JPEG</p>
+                                    </div>
+                                    <input type="file" name="gambar" id="news-image-input" class="hidden"
+                                        accept="image/*" />
+                                </label>
+                                <!-- Preview filename -->
+                                <div id="file-name-preview"
+                                    class="hidden mt-2 flex items-center gap-2 text-[10px] text-primary font-bold bg-primary/10 px-3 py-1.5 rounded-lg w-fit">
+                                    <span class="material-symbols-outlined text-[14px]">image</span>
+                                    <span id="file-name-text" class="truncate max-w-[150px]"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Submit -->
+                        <button type="submit" id="modal-submit-btn"
+                            class="mt-2 w-full h-12 bg-primary hover:bg-primary-dark text-slate-900 font-bold rounded-xl shadow-lg shadow-primary/20 transition-all duration-200 flex items-center justify-center gap-2 group transform active:scale-[0.98]">
+                            <span class="text-sm" id="modal-submit-text">Publikasikan Sekarang</span>
+                            <span
+                                class="material-symbols-outlined text-[20px] group-hover:translate-x-1 transition-transform">send</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Agenda Detail Modal (Copied from calendar.html) -->
+    <div id="agenda-modal" class="fixed inset-0 z-[120] hidden">
+        <!-- Backdrop -->
+        <div id="agenda-modal-backdrop"
+            class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity opacity-0"></div>
+
+        <!-- Modal Content Container -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 transition-transform translate-y-full z-10"
+            id="agenda-modal-container">
+            <div class="bg-white rounded-t-[32px] overflow-hidden max-h-[85vh] flex flex-col shadow-2xl">
+                <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto my-3"></div>
+
+                <div class="px-6 pb-8 overflow-y-auto no-scrollbar">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 id="modal-masehi" class="text-xl font-bold text-slate-800 tracking-tight">--</h3>
+                            <p id="modal-hijri"
+                                class="text-xs font-medium text-slate-500 uppercase tracking-widest mt-0.5">--</p>
+                        </div>
+                        <button id="close-agenda-modal-btn"
+                            class="size-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 hover:bg-slate-200 transition-colors">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+
+                    <div id="modal-agenda-body" class="space-y-4">
+                        <!-- Content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button (FAB) -->
+    <div class="fixed bottom-6 right-6 z-[60] flex flex-col-reverse items-end gap-4">
+        <!-- Main FAB -->
+        <button id="fab-main"
+            class="size-16 rounded-full bg-primary text-slate-900 shadow-2xl shadow-primary/40 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 z-20 relative">
+            <span id="fab-icon"
+                class="material-symbols-outlined text-[32px] transition-transform duration-300">add</span>
+        </button>
+
+        <!-- FAB Sub Buttons -->
+        <div id="fab-menu"
+            class="flex flex-col-reverse items-end gap-3 pointer-events-none opacity-0 translate-y-10 transition-all duration-300">
+            <!-- Add Attendance Button -->
+            <div class="flex items-center gap-3 group">
+                <span
+                    class="px-3 py-1.5 rounded-xl bg-white shadow-lg border border-slate-100 text-xs font-bold text-slate-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Catat
+                    Kehadiran</span>
+                <a href="{{ url_for('absensi') }}"
+                    class="size-12 rounded-full bg-white text-primary shadow-xl border border-slate-100 flex items-center justify-center hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                    <span class="material-symbols-outlined">how_to_reg</span>
+                </a>
+            </div>
+
+            {% if session['admin_role'] != 'Ketua Murid' %}
+            <!-- Add News Button -->
+            <div class="flex items-center gap-3 group">
+                <span
+                    class="px-3 py-1.5 rounded-xl bg-white shadow-lg border border-slate-100 text-xs font-bold text-slate-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Tambah
+                    Postingan</span>
+                <button id="open-news-modal"
+                    class="size-12 rounded-full bg-white text-primary shadow-xl border border-slate-100 flex items-center justify-center hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                    <span class="material-symbols-outlined">newspaper</span>
+                </button>
+            </div>
+            {% endif %}
+
+            <!-- Student Search Button -->
+            <div class="flex items-center gap-3 group">
+                <span
+                    class="px-3 py-1.5 rounded-xl bg-white shadow-lg border border-slate-100 text-xs font-bold text-slate-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Cari
+                    Santri</span>
+                <button
+                    class="open-search-modal-btn size-12 rounded-full bg-white text-primary shadow-xl border border-slate-100 flex items-center justify-center hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    </div>
+    <!-- Student Search Modal (Shared) -->
+    <div id="search-modal" class="hidden fixed inset-0 z-[100] flex items-end justify-center sm:items-center">
+        <!-- Backdrop -->
+        <div id="search-modal-backdrop"
+            class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+
+        <!-- Modal Content -->
+        <div id="search-modal-content"
+            class="relative w-full max-w-lg bg-surface-light rounded-t-[32px] sm:rounded-2xl shadow-2xl overflow-hidden translate-y-full transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="px-6 pt-6 pb-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Cari Santri</h3>
+                    <p class="text-sm text-slate-500 font-medium">Cek status kehadiran santri hari ini</p>
+                </div>
+                <button id="close-search-modal"
+                    class="size-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="p-6 pb-2">
+                <div class="relative group">
+                    <span
+                        class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
+                        <span class="material-symbols-outlined">search</span>
+                    </span>
+                    <input type="text" id="student-search-input" placeholder="Masukkan Nama atau NIS..."
+                        class="w-full h-12 pl-11 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                </div>
+            </div>
+
+            <!-- Results Area -->
+            <div class="flex-1 overflow-y-auto p-6 pt-2 min-h-[300px]">
+                <!-- Default State -->
+                <div id="search-default" class="flex flex-col items-center justify-center py-10 text-center opacity-60">
+                    <div class="size-16 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                        <span class="material-symbols-outlined text-[32px] text-slate-400">person_search</span>
+                    </div>
+                    <p class="text-sm text-slate-500 font-medium">Mulai ketik untuk mencari...</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="search-loader" class="hidden flex flex-col items-center justify-center py-10">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl mb-2">sync</span>
+                    <p class="text-xs text-slate-400 font-medium">Mencari data...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="search-empty" class="hidden flex flex-col items-center justify-center py-10 text-center">
+                    <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">search_off</span>
+                    <p class="text-sm text-slate-500 font-medium">Data santri tidak ditemukan</p>
+                </div>
+
+                <!-- Results List -->
+                <div id="search-results" class="hidden flex flex-col gap-3">
+                    <!-- Items injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/student_search.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+    <script>
+        // Auto-hide Toast Messages
+        document.addEventListener('DOMContentLoaded', () => {
+            const toasts = document.querySelectorAll('.toast-message');
+            toasts.forEach((toast, index) => {
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-4');
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 500);
+                }, 5000 + (index * 100));
+            });
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/security.js') }}"></script>
+</body>
+
+</html>

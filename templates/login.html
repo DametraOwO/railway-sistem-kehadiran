@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Login Portal Madrasah</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Material Symbols -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#14b881",
+                        "primary-dark": "#0f8c61",
+                        "background-light": "#f6f8f7",
+                        "surface-light": "#ffffff",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hide for cleaner UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Standard Islamic Pattern */
+        .islamic-pattern {
+            background-color: #14b881;
+            background-image:
+                radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.15) 15%, transparent 20%),
+                radial-gradient(circle at 0% 100%, rgba(255, 255, 255, 0.1) 15%, transparent 20%),
+                linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.05) 75%, transparent 75%, transparent);
+            background-size: 100% 100%, 100% 100%, 40px 40px;
+        }
+    </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light font-display min-h-screen flex flex-col items-center justify-center">
+    <!-- Mobile Container -->
+    <div class="relative flex h-full min-h-screen w-full flex-col overflow-hidden bg-background-light">
+        <!-- Header Section (Flexible & Smaller) -->
+        <div class="relative w-full h-[14rem] z-20 shrink-0">
+            <!-- Decorative Background Pattern -->
+            <div class="absolute inset-0 islamic-pattern rounded-b-[2.5rem] overflow-hidden">
+                <!-- Pattern Overlay -->
+                <div class="absolute inset-0 islamic-pattern opacity-100 mix-blend-normal"></div>
+            </div>
+
+            <!-- Top Bar -->
+            <div class="relative z-30 flex items-center justify-between p-6">
+                <a href="{{ url_for('index') }}"
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/60 backdrop-blur-md text-gray-800 hover:bg-white transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+            </div>
+
+            <!-- Hero Content (Logo + Greeting - Compact) -->
+            <div class="relative z-30 flex flex-col items-center px-6 -mt-2">
+                <!-- Logo -->
+                <div class="self-center mb-3 relative">
+                    <div
+                        class="w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-primary/5"></div>
+                        <span class="material-symbols-outlined text-primary text-4xl">account_circle</span>
+                    </div>
+                </div>
+
+                <!-- Headlines -->
+                <div class="text-center">
+                    <h1 class="text-white tracking-tight text-[24px] font-bold leading-tight mb-1">
+                        Assalamu'alaikum</h1>
+                    <p class="text-white/80 text-[13px] font-normal leading-relaxed">
+                        Sistem Presensi Digital Madrasah Al-Hidayah.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Flash Messages (Toast Style) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div id="toast-container"
+                class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xs px-4 flex flex-col gap-3">
+                {% for category, message in messages %}
+                <div
+                    class="toast-message transform transition-all duration-500 ease-in-out px-4 py-3 rounded-xl text-sm font-medium shadow-xl border flex items-center gap-3 {% if category == 'danger' %}bg-red-50 text-red-700 border-red-200{% elif category == 'success' %}bg-green-50 text-green-700 border-green-200{% else %}bg-blue-50 text-blue-700 border-blue-200{% endif %}">
+                    <span class="material-symbols-outlined text-[20px]">
+                        {% if category == 'danger' %}error{% elif category == 'success' %}check_circle{% else %}info{%
+                        endif %}
+                    </span>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Content Area (Flows Naturally) -->
+        <div class="relative z-10 flex-1 flex flex-col overflow-y-auto no-scrollbar">
+            <div class="px-6 pt-6 pb-8">
+                <!-- Segmented Control (Tabs) -->
+                <!-- Segmented Control (Tabs) -->
+                <div class="mb-8 relative z-20">
+                    <div class="flex h-12 w-full items-center justify-center rounded-xl bg-gray-200/50 p-1">
+                        <label
+                            class="group flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-white has-[:checked]:shadow-sm transition-all duration-200">
+                            <input checked="" class="peer invisible w-0 absolute" name="auth-mode" type="radio"
+                                value="Masuk" id="tab-login" />
+                            <span
+                                class="text-gray-500 group-has-[:checked]:text-primary font-semibold text-sm truncate transition-colors">Masuk</span>
+                        </label>
+                        <label
+                            class="group flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-white has-[:checked]:shadow-sm transition-all duration-200">
+                            <input class="peer invisible w-0 absolute" name="auth-mode" type="radio" value="Daftar"
+                                id="tab-register" />
+                            <span
+                                class="text-gray-500 group-has-[:checked]:text-primary font-semibold text-sm truncate transition-colors">Daftar</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sliding Form Container -->
+                <div class="overflow-hidden w-full relative">
+                    <div id="forms-slider" class="flex transition-transform duration-300 ease-in-out w-full">
+
+                        <!-- Login Form Section -->
+                        <div class="w-full shrink-0 px-1">
+                            <form action="{{ url_for('login') }}" method="POST" class="flex flex-col gap-5">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                <!-- Username Input -->
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-gray-900 text-sm font-medium ml-1">ID Pengguna
+                                        atau
+                                        Email</label>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">badge</span>
+                                        <input name="identifier"
+                                            class="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                            placeholder="alhidayah@madrasah.com" type="text" autocomplete="off" readonly
+                                            onfocus="this.removeAttribute('readonly');" required />
+                                    </div>
+                                </div>
+                                <!-- Password Input -->
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-gray-900 text-sm font-medium ml-1">Kata
+                                        Sandi</label>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">lock</span>
+                                        <input id="password-login" name="password"
+                                            class="w-full h-12 pl-11 pr-12 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                            placeholder="••••••••" type="password" autocomplete="new-password" readonly
+                                            onfocus="this.removeAttribute('readonly');" required />
+                                        <button
+                                            class="absolute right-4 text-gray-400 hover:text-primary transition-colors flex items-center justify-center toggle-password"
+                                            data-target="password-login" type="button">
+                                            <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-end">
+                                        <a class="text-xs font-semibold text-primary hover:text-green-600 transition-colors"
+                                            href="{{ url_for('maintenance') }}">
+                                            Lupa Kata Sandi?
+                                        </a>
+                                    </div>
+                                </div>
+                                <!-- Submit Button -->
+                                <button type="submit"
+                                    class="mt-2 w-full h-12 bg-primary hover:bg-green-600 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-primary/30 transition-all duration-200 flex items-center justify-center gap-2 group">
+                                    <span>Masuk Sekarang</span>
+                                    <span
+                                        class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Register Form Section -->
+                        <div class="w-full shrink-0 px-1">
+                            <form action="{{ url_for('register') }}" method="POST" class="flex flex-col gap-4">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                <!-- Nama Lengkap -->
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-gray-900 text-sm font-medium ml-1">Nama
+                                        Lengkap</label>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">person</span>
+                                        <input name="nama"
+                                            class="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                            placeholder="Nama Lengkap" type="text" autocomplete="off" readonly
+                                            onfocus="this.removeAttribute('readonly');" required />
+                                    </div>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-gray-900 text-sm font-medium ml-1">Email</label>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">mail</span>
+                                        <input name="email"
+                                            class="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                            placeholder="alhidayah@madrasah.com" type="email" autocomplete="off"
+                                            readonly onfocus="this.removeAttribute('readonly');" required />
+                                    </div>
+                                </div>
+
+                                <!-- Gender & Status Row -->
+                                <div class="flex gap-4">
+                                    <!-- Gender -->
+                                    <div class="flex flex-col gap-1.5 w-1/2">
+                                        <label class="text-gray-900 text-sm font-medium ml-1">Gender</label>
+                                        <div class="relative flex items-center">
+                                            <span
+                                                class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">wc</span>
+                                            <select name="gender"
+                                                class="w-full h-12 pl-11 pr-8 rounded-xl bg-white border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all appearance-none"
+                                                required>
+                                                <option value="" disabled selected>Pilih</option>
+                                                <option value="L">Laki-laki</option>
+                                                <option value="P">Perempuan</option>
+                                            </select>
+                                            <span
+                                                class="absolute right-3 text-gray-400 material-symbols-outlined text-[20px] pointer-events-none">expand_more</span>
+                                        </div>
+                                    </div>
+                                    <!-- Status -->
+                                    <div class="flex flex-col gap-1.5 w-1/2">
+                                        <label class="text-gray-900 text-sm font-medium ml-1">Status</label>
+                                        <div class="relative flex items-center">
+                                            <span
+                                                class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">school</span>
+                                            <select name="status_role"
+                                                class="w-full h-12 pl-11 pr-8 rounded-xl bg-white border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all appearance-none"
+                                                required>
+                                                <option value="" disabled selected>Pilih</option>
+                                                <option value="Guru">Guru</option>
+                                                <option value="Ketua Murid">Ketua Murid</option>
+                                                <option value="Admin">Admin</option>
+                                            </select>
+                                            <span
+                                                class="absolute right-3 text-gray-400 material-symbols-outlined text-[20px] pointer-events-none">expand_more</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Password Input -->
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-gray-900 text-sm font-medium ml-1">Kata
+                                        Sandi</label>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">lock</span>
+                                        <input id="password-reg" name="password"
+                                            class="w-full h-12 pl-11 pr-12 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                            placeholder="Min. 8 karakter" type="password" autocomplete="new-password"
+                                            readonly onfocus="this.removeAttribute('readonly');" required />
+                                        <button
+                                            class="absolute right-4 text-gray-400 hover:text-primary transition-colors flex items-center justify-center toggle-password"
+                                            data-target="password-reg" type="button">
+                                            <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Confirm Password Input -->
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-gray-900 text-sm font-medium ml-1">Konfirmasi
+                                        Sandi</label>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">lock_reset</span>
+                                        <input id="password-confirm" name="confirm_password"
+                                            class="w-full h-12 pl-11 pr-12 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                            placeholder="Ulangi kata sandi" type="password" autocomplete="new-password"
+                                            readonly onfocus="this.removeAttribute('readonly');" required />
+                                        <button
+                                            class="absolute right-4 text-gray-400 hover:text-primary transition-colors flex items-center justify-center toggle-password"
+                                            data-target="password-confirm" type="button">
+                                            <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit"
+                                    class="mt-2 w-full h-12 bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 font-bold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 group">
+                                    <span>Daftar Akun</span>
+                                    <span
+                                        class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">person_add</span>
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" class="hidden fixed inset-0 z-[100] flex items-end justify-center sm:items-center">
+        <!-- Backdrop -->
+        <div id="forgot-modal-backdrop"
+            class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+
+        <!-- Modal Content -->
+        <div id="forgot-modal-content"
+            class="relative w-full max-w-lg bg-surface-light rounded-t-[32px] sm:rounded-2xl shadow-2xl overflow-hidden translate-y-full transition-transform duration-300 p-6 flex flex-col gap-5">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Lupa Kata Sandi?</h3>
+                    <p class="text-sm text-slate-500 font-medium">Verifikasi identitas Anda untuk mereset sandi.</p>
+                </div>
+                <button id="close-forgot-modal"
+                    class="size-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <div class="flex flex-col gap-4">
+                <!-- Step 1: Verification -->
+                <div id="step-verification" class="flex flex-col gap-4 transition-all duration-300">
+                    <!-- Nama Lengkap -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-gray-900 text-sm font-medium ml-1">Nama Lengkap</label>
+                        <div class="relative flex items-center">
+                            <span
+                                class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">person</span>
+                            <input id="forgot-nama" type="text"
+                                class="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                placeholder="Sesuai akun terdaftar" autocomplete="off" readonly
+                                onfocus="this.removeAttribute('readonly');">
+                        </div>
+                    </div>
+                    <!-- Email -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-gray-900 text-sm font-medium ml-1">Email</label>
+                        <div class="relative flex items-center">
+                            <span
+                                class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">mail</span>
+                            <input id="forgot-email" type="email"
+                                class="w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                placeholder="alhidayah@madrasah.com" autocomplete="off" readonly
+                                onfocus="this.removeAttribute('readonly');">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: New Password (Initially Disabled) -->
+                <div id="step-reset"
+                    class="flex flex-col gap-4 opacity-50 pointer-events-none transition-all duration-300">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-gray-900 text-sm font-medium ml-1">Kata Sandi Baru</label>
+                        <div class="relative flex items-center">
+                            <span
+                                class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">lock</span>
+                            <input id="forgot-new-pass" type="password" disabled
+                                class="w-full h-12 pl-11 pr-12 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                placeholder="Min. 8 karakter" autocomplete="new-password">
+                            <button
+                                class="absolute right-4 text-gray-400 hover:text-primary transition-colors flex items-center justify-center toggle-password"
+                                data-target="forgot-new-pass" type="button">
+                                <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-gray-900 text-sm font-medium ml-1">Konfirmasi Sandi</label>
+                        <div class="relative flex items-center">
+                            <span
+                                class="absolute left-4 text-gray-400 material-symbols-outlined text-[20px]">lock_reset</span>
+                            <input id="forgot-confirm-pass" type="password" disabled
+                                class="w-full h-12 pl-11 pr-12 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                placeholder="Ulangi kata sandi" autocomplete="new-password">
+                            <button
+                                class="absolute right-4 text-gray-400 hover:text-primary transition-colors flex items-center justify-center toggle-password"
+                                data-target="forgot-confirm-pass" type="button">
+                                <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message Area -->
+                <div id="forgot-message" class="hidden p-3 rounded-xl text-sm font-medium flex items-center gap-2">
+                </div>
+
+                <!-- Action Button -->
+                <button id="forgot-action-btn"
+                    class="w-full h-12 bg-primary hover:bg-green-600 text-white font-bold rounded-xl shadow-lg shadow-primary/30 transition-all duration-200">
+                    Verifikasi
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+    <script>
+        // Auto-hide Toast Messages
+        document.addEventListener('DOMContentLoaded', () => {
+            const toasts = document.querySelectorAll('.toast-message');
+            toasts.forEach((toast, index) => {
+                // Staggered entry (optional)
+                setTimeout(() => {
+                    toast.classList.add('translate-y-0', 'opacity-100');
+                }, index * 100);
+
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-4');
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 500);
+                }, 5000 + (index * 100));
+            });
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/security.js') }}"></script>
+</body>
+
+</html>
