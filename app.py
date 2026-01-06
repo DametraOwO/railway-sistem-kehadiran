@@ -35,11 +35,11 @@ def allowed_file(filename):
 
 # Database Configuration
 db_config = {
-    'host': os.getenv('MYSQLHOST', '127.0.0.1'),
-    'user': os.getenv('MYSQLUSER', 'root'),
-    'passwd': os.getenv('MYSQLPASSWORD', ''),
-    'db': os.getenv('MYSQLDATABASE', 'sistem_kehadiran'),
-    'port': int(os.getenv('MYSQLPORT', 3306))
+    'host': os.getenv('DB_HOST', '127.0.0.1'),
+    'user': os.getenv('DB_USER', 'root'),
+    'passwd': os.getenv('DB_PASSWORD', ''),
+    'db': os.getenv('DB_NAME', 'sistem_kehadiran'),
+    'port': int(os.getenv('DB_PORT', 3306))
 }
 
 def get_db():
